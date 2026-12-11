@@ -1,7 +1,9 @@
 import * as Dialog from "@radix-ui/react-dialog"
+import { Slot } from "@radix-ui/react-slot"
 import { X } from "lucide-react"
 import * as React from "react"
 import type { ReactNode } from "react"
+import { RemoveScroll } from "react-remove-scroll"
 
 import { useIsDesktop } from "../hooks/use-is-desktop"
 import { cn } from "../lib/utils"
@@ -128,7 +130,7 @@ export function BaseDialog({
           <X className="h-5 w-5" />
         </Dialog.Close>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">{children}</div>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-4">{children}</div>
       {footer && (
         <div className="flex shrink-0 flex-col-reverse gap-2 border-t px-6 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end">
           {footer}
@@ -152,38 +154,44 @@ export function BaseDialog({
           />
         ) : (
           // Radix skips Dialog.Overlay when non-modal, so the backdrop is
-          // rendered by hand; pointer-events-none keeps outside interactions
-          // working (the reason the dialog is non-modal on desktop).
+          // rendered by hand. It takes the pointer so a click on the scrim
+          // closes the dialog instead of reaching the page behind; popovers
+          // portaled from the dialog mount later and stay on top of it.
           (blurBackdrop || backdropClassName) && (
             <div
               aria-hidden
               className={cn(
-                "pointer-events-none fixed inset-0 z-50 bg-black/50 animate-in fade-in-0",
+                "fixed inset-0 z-50 bg-black/50 animate-in fade-in-0",
                 blurBackdrop && "backdrop-blur-sm",
                 backdropClassName,
               )}
             />
           )
         )}
-        <Dialog.Content
-          onCloseAutoFocus={() => {
-            document.body.style.pointerEvents = ""
-          }}
-          className={cn(
-            "fixed z-50 flex w-full flex-col bg-background shadow-lg outline-none",
-            "inset-x-0 bottom-0 rounded-t-2xl max-h-[calc(100dvh_-_max(0.75rem,env(safe-area-inset-top)))]",
-            // Entra deslizando de baixo, como os drawers (vaul) do restante do
-            // kit; no desktop os slides sairiam brigando com o translate de
-            // centralização, então ficam restritos ao mobile.
-            "max-sm:slide-in-from-bottom-8 max-sm:slide-out-to-bottom-8",
-            "sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-h-[92dvh] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg",
-            "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-            sizeClasses[size],
-            className,
-          )}
-        >
-          {contentWrapper(body)}
-        </Dialog.Content>
+        {/* Non-modal Radix does not lock scrolling, so the page behind would
+            scroll under the wheel. RemoveScroll follows React portals, so
+            popovers opened from inside the dialog keep scrolling. */}
+        <RemoveScroll as={Slot} enabled={open && !isModal} allowPinchZoom>
+          <Dialog.Content
+            onCloseAutoFocus={() => {
+              document.body.style.pointerEvents = ""
+            }}
+            className={cn(
+              "fixed z-50 flex w-full flex-col bg-background shadow-lg outline-none",
+              "inset-x-0 bottom-0 rounded-t-2xl max-h-[calc(100dvh_-_max(0.75rem,env(safe-area-inset-top)))]",
+              // Entra deslizando de baixo, como os drawers (vaul) do restante do
+              // kit; no desktop os slides sairiam brigando com o translate de
+              // centralização, então ficam restritos ao mobile.
+              "max-sm:slide-in-from-bottom-8 max-sm:slide-out-to-bottom-8",
+              "sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-h-[92dvh] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg",
+              "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+              sizeClasses[size],
+              className,
+            )}
+          >
+            {contentWrapper(body)}
+          </Dialog.Content>
+        </RemoveScroll>
       </Dialog.Portal>
     </Dialog.Root>
   )

@@ -330,6 +330,7 @@ function DatePickerImpl({
         <PopoverPrimitive.Anchor asChild>{trigger}</PopoverPrimitive.Anchor>
         <PopoverPrimitive.Portal>
           <PopoverPrimitive.Content
+            aria-label={withTime ? "Selecione a data e o horário" : "Selecione a data"}
             align="start"
             sideOffset={4}
             onOpenAutoFocus={(event) => event.preventDefault()}

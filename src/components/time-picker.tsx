@@ -452,6 +452,7 @@ export function TimePicker({
         <PopoverPrimitive.Anchor asChild>{trigger}</PopoverPrimitive.Anchor>
         <PopoverPrimitive.Portal>
           <PopoverPrimitive.Content
+            aria-label="Selecione o horário"
             align="start"
             sideOffset={4}
             onOpenAutoFocus={(event) => event.preventDefault()}
