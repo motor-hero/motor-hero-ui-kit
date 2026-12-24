@@ -7,8 +7,10 @@ import * as React from "react"
 import { DayPicker, type Matcher } from "react-day-picker"
 import { Drawer as DrawerPrimitive } from "vaul"
 import { useIsDesktop } from "../hooks/use-is-desktop"
+import { useIsTouch } from "../hooks/use-is-touch"
 import { cn } from "../lib/utils"
 import {
+  drawerBodyClass,
   drawerContentClass,
   drawerHandleClass,
   drawerOverlayClass,
@@ -165,6 +167,7 @@ function DatePickerImpl({
   "aria-describedby": ariaDescribedby,
 }: DatePickerImplProps) {
   const isDesktop = useIsDesktop()
+  const isTouch = useIsTouch()
   const triggerRef = React.useRef<HTMLDivElement>(null)
   const [open, setOpenRaw] = React.useState(false)
   const [focused, setFocused] = React.useState(false)
@@ -254,6 +257,9 @@ function DatePickerImpl({
         mask={withTime ? `${DATE_MASK} ${TIME_MASK}` : DATE_MASK}
         replacement={MASK_REPLACEMENT}
         value={focused ? editText : displayValue}
+        // O teclado virtual abriria junto com o calendário e cobriria as últimas
+        // semanas. O calendário alcança qualquer data; teclado físico segue digitando.
+        inputMode={isTouch || !isDesktop ? "none" : undefined}
         onChange={handleTriggerChange}
         onFocus={() => {
           setFocused(true)
@@ -333,6 +339,7 @@ function DatePickerImpl({
             aria-label={withTime ? "Selecione a data e o horário" : "Selecione a data"}
             align="start"
             sideOffset={4}
+            collisionPadding={8}
             onOpenAutoFocus={(event) => event.preventDefault()}
             onInteractOutside={ignoreTriggerInteraction(triggerRef)}
             className={popoverContentClass}
@@ -345,7 +352,9 @@ function DatePickerImpl({
   }
 
   return (
-    <DrawerPrimitive.Root open={open} onOpenChange={setOpen}>
+    // Sem campo dentro do drawer, o vaul só atrapalha: fixa a altura do mês aberto
+    // e corta a sexta semana do mês seguinte.
+    <DrawerPrimitive.Root open={open} onOpenChange={setOpen} repositionInputs={withTime}>
       {trigger}
       <DrawerPrimitive.Portal>
         <DrawerPrimitive.Overlay className={drawerOverlayClass} />
@@ -358,7 +367,7 @@ function DatePickerImpl({
             {withTime ? "Selecione a data e o horário" : "Selecione a data"}
           </DrawerPrimitive.Title>
           <div className={drawerHandleClass} />
-          <div className="flex justify-center overflow-y-auto pb-4">{content}</div>
+          <div className={drawerBodyClass}>{content}</div>
         </DrawerPrimitive.Content>
       </DrawerPrimitive.Portal>
     </DrawerPrimitive.Root>
