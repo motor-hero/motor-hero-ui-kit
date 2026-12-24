@@ -6,6 +6,7 @@ import { Drawer as DrawerPrimitive } from "vaul"
 import { useIsDesktop } from "../hooks/use-is-desktop"
 import { cn } from "../lib/utils"
 import {
+  drawerBodyClass,
   drawerContentClass,
   drawerHandleClass,
   drawerOverlayClass,
@@ -455,6 +456,7 @@ export function TimePicker({
             aria-label="Selecione o horário"
             align="start"
             sideOffset={4}
+            collisionPadding={8}
             onOpenAutoFocus={(event) => event.preventDefault()}
             onCloseAutoFocus={handleCloseAutoFocus}
             onInteractOutside={ignoreTriggerInteraction(triggerRef)}
@@ -480,7 +482,7 @@ export function TimePicker({
         >
           <DrawerPrimitive.Title className="sr-only">Selecione o horário</DrawerPrimitive.Title>
           <div className={drawerHandleClass} />
-          <div className="flex justify-center overflow-y-auto pb-4">{content}</div>
+          <div className={drawerBodyClass}>{content}</div>
         </DrawerPrimitive.Content>
       </DrawerPrimitive.Portal>
     </DrawerPrimitive.Root>
